@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { X, ExternalLink } from 'lucide-react';
 import NotebookAssistant from './NotebookAssistant';
 
-function WhatsAppIcon({ className = 'w-9 h-9' }: { className?: string }) {
+function WhatsAppIcon({ className = 'w-6 h-6' }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -26,7 +26,7 @@ interface SupportHelpDeskProps {
 
 export default function SupportHelpDesk({
   initialWhatsappNumber = '5517997750058',
-  initialDefaultMessage = 'Olá! Estou consultando o Hub de Apoio Operacional CotaFácil e gostaria de tirar uma dúvida sobre uma esteira de crédito imobiliário.',
+  initialDefaultMessage = 'Olá! Estou consultando o Painel Operacional CotaFácil e gostaria de tirar uma dúvida.',
   initialHelpDeskUrl = '',
 }: SupportHelpDeskProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -35,7 +35,6 @@ export default function SupportHelpDesk({
   const [defaultMessage, setDefaultMessage] = useState(initialDefaultMessage);
   const [helpDeskUrl, setHelpDeskUrl] = useState(initialHelpDeskUrl);
 
-  // Busca configurações dinâmicas atualizadas pelo painel admin
   useEffect(() => {
     fetch('/api/support-config')
       .then((res) => res.json())
@@ -54,8 +53,7 @@ export default function SupportHelpDesk({
   const waLink = `https://wa.me/${cleanPhone.startsWith('55') ? cleanPhone : `55${cleanPhone}`}?text=${encodedMessage}`;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 select-none flex flex-col items-end gap-3">
-      {/* Assistente IA estilo NotebookLM acima do botão do WhatsApp */}
+    <div className="fixed bottom-5 right-5 z-50 select-none flex flex-col items-end gap-2.5">
       <NotebookAssistant
         isOpen={isAiOpen}
         onToggle={() => {
@@ -65,46 +63,37 @@ export default function SupportHelpDesk({
         onClose={() => setIsAiOpen(false)}
       />
 
-      {/* Menu flutuante de atendimento rápido */}
       {isOpen && (
-        <div className="mb-3 w-80 sm:w-88 bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3.5 animate-in fade-in slide-in-from-bottom-4 duration-200">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-            <div className="flex items-center space-x-2.5">
-              <span className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-[#25D366]"></span>
+        <div className="animate-apple-pop mb-1 w-80 bg-white/95 dark:bg-[#1c1c1e]/95 backdrop-blur-2xl rounded-[24px] p-5 border border-black/[0.08] dark:border-white/[0.12] shadow-apple-float space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#25D366]" />
+              <span className="text-[14px] font-semibold tracking-[-0.015em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+                Suporte Operacional
               </span>
-              <div>
-                <span className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider block">
-                  Apoio Operacional
-                </span>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                  Equipe de Suporte Online
-                </span>
-              </div>
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              className="p-1.5 rounded-full text-[#6e6e73] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors"
               aria-label="Fechar"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            Dúvidas sobre esteiras de crédito imobiliário, aprovação bancária ou regras operacionais? Fale diretamente com o suporte da Matriz CotaFácil pelo WhatsApp.
+          <p className="text-[13px] text-[#6e6e73] dark:text-[#a1a1a6] leading-relaxed">
+            Fale diretamente com a equipe da Matriz CotaFácil.
           </p>
 
           <a
             href={waLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-2xl text-xs font-black flex items-center justify-center space-x-2.5 transition shadow-lg shadow-emerald-600/30 active:scale-[0.98]"
+            className="w-full py-2.5 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-full text-[13px] font-medium flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
           >
-            <WhatsAppIcon className="w-5 h-5" />
-            <span>Iniciar Conversa no WhatsApp</span>
+            <WhatsAppIcon className="w-4 h-4" />
+            <span>Abrir WhatsApp</span>
           </a>
 
           {helpDeskUrl && (
@@ -112,53 +101,35 @@ export default function SupportHelpDesk({
               href={helpDeskUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 rounded-xl text-[11px] font-bold flex items-center justify-center space-x-1.5 transition"
+              className="w-full py-2 px-3 bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#1d1d1f] dark:text-[#f5f5f7] rounded-full text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>Abrir Chamado / Ticket</span>
+              <span>Abrir chamado</span>
             </a>
           )}
         </div>
       )}
 
-      {/* Botão de Disparo Flutuante - Grande, Verde WhatsApp Oficial e Chamativo */}
-      <div className="flex items-center space-x-3">
-        {/* Balão de chamada (badge) que destaca o suporte no desktop */}
-        {!isOpen && !isAiOpen && (
-          <div
-            onClick={() => {
-              setIsOpen(true);
-              setIsAiOpen(false);
-            }}
-            className="hidden sm:flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold px-3.5 py-2 rounded-full shadow-lg cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-transform hover:-translate-x-1"
-          >
-            <span>Dúvidas? <strong className="text-emerald-600 dark:text-emerald-400">Chame no WhatsApp</strong></span>
-          </div>
+      <button
+        type="button"
+        onClick={() => {
+          setIsOpen((prev) => !prev);
+          setIsAiOpen(false);
+        }}
+        className="group relative w-12 h-12 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-apple-float hover:scale-105 active:scale-95 transition-all duration-300 ease-apple flex items-center justify-center"
+        aria-label="Suporte no WhatsApp"
+      >
+        {isOpen ? (
+          <X className="w-5 h-5" />
+        ) : (
+          <WhatsAppIcon className="w-6 h-6 transition-transform duration-300 group-hover:scale-110" />
         )}
-
-        <button
-          type="button"
-          onClick={() => {
-            setIsOpen((prev) => !prev);
-            setIsAiOpen(false);
-          }}
-          className="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white shadow-2xl shadow-emerald-600/40 hover:shadow-emerald-600/60 hover:scale-105 active:scale-95 transition-all flex items-center justify-center ring-4 ring-white dark:ring-slate-900 cursor-pointer relative group"
-          title="Falar com o Suporte Operacional no WhatsApp"
-          aria-label="Abrir suporte no WhatsApp"
-        >
-          {isOpen ? (
-            <X className="w-7 h-7" />
-          ) : (
-            <div className="relative flex items-center justify-center">
-              <WhatsAppIcon className="w-9 h-9 sm:w-10 sm:h-10 text-white drop-shadow-sm group-hover:scale-110 transition-transform" />
-              <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-80"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-300 ring-2 ring-[#25D366]"></span>
-              </span>
-            </div>
-          )}
-        </button>
-      </div>
+        {!isOpen && (
+          <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-200 ease-apple absolute right-14 bg-[#1d1d1f] dark:bg-[#2c2c2e] text-white text-xs font-medium px-3 py-1.5 rounded-full shadow-lg whitespace-nowrap hidden sm:block">
+            WhatsApp
+          </span>
+        )}
+      </button>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Layers, Home, Video, FolderOpen, FileText } from 'lucide-react';
+import { Layers, Home, Video, FolderOpen, FileText, ChevronRight } from 'lucide-react';
 
 interface CategoryCardsProps {
   activeSlug?: string;
@@ -20,7 +20,6 @@ interface DynamicCategory {
 
 export default function CategoryCards({
   activeSlug,
-  floating = false,
   initialCategories = [],
 }: CategoryCardsProps) {
   const [dbCategories, setDbCategories] = useState<DynamicCategory[]>(initialCategories);
@@ -39,11 +38,11 @@ export default function CategoryCards({
   }, [initialCategories]);
 
   const allCard = {
-    name: 'TODAS AS CATEGORIAS',
+    name: 'Biblioteca Completa',
     slug: 'all',
-    description: 'Acesse todas as esteiras, produtos e manuais disponíveis.',
+    description: 'Todas as esteiras, regras e manuais em um só lugar.',
     icon: Layers,
-    isDark: true,
+    accent: 'bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]',
   };
 
   const visibleDbCategories = dbCategories.filter((c) => c.icon !== 'bank-pdf');
@@ -52,43 +51,46 @@ export default function CategoryCards({
     ? visibleDbCategories
     : [
         {
-          name: 'CRÉDITO IMOBILIÁRIO',
+          name: 'Regras Gerais',
           slug: 'imobiliario',
           description: 'Financiamento habitacional, Home Equity e repasse bancário.',
           icon: 'home',
         },
         {
-          name: 'MATERIAIS EM PDF',
+          name: 'Materiais em PDF',
           slug: 'materiais-pdf',
           description: 'Manuais completos e documentos em PDF por banco.',
           icon: 'file',
         },
         {
-          name: 'TREINAMENTOS E VIDEOAULAS',
+          name: 'Aulas',
           slug: 'treinamentos',
-          description: 'Vídeos de treinamento, videoaulas e tutoriais operacionais.',
+          description: 'Videoaulas e pílulas rápidas operacionais.',
           icon: 'video',
         },
       ]
-  ).map((cat) => ({
-    name: cat.name.toUpperCase(),
-    slug: cat.slug,
-    description: cat.description || 'Consulte regras e procedimentos operacionais.',
-    icon:
-      cat.slug === 'treinamentos'
-        ? Video
-        : cat.slug === 'imobiliario' || cat.icon === 'home'
-        ? Home
-        : cat.slug.includes('pdf') || cat.icon === 'file'
-        ? FileText
-        : FolderOpen,
-    isDark: false,
-  }));
+  ).map((cat) => {
+    const isVideo = cat.slug === 'treinamentos';
+    const isHome = cat.slug === 'imobiliario' || cat.icon === 'home';
+    const isPdf = cat.slug.includes('pdf') || cat.icon === 'file';
+
+    return {
+      name: isVideo ? 'Aulas' : cat.slug === 'imobiliario' ? 'Regras Gerais' : cat.name,
+      slug: cat.slug,
+      description: cat.description || 'Regras e procedimentos operacionais.',
+      icon: isVideo ? Video : isHome ? Home : isPdf ? FileText : FolderOpen,
+      accent: isVideo
+        ? 'bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400'
+        : isPdf
+        ? 'bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'
+        : 'bg-[#0071e3]/10 text-[#0071e3] dark:bg-[#2997ff]/15 dark:text-[#2997ff]',
+    };
+  });
 
   const cards = [allCard, ...dynamicCards];
 
   return (
-    <section className={floating ? '-mt-4 sm:-mt-6 relative z-20 mb-8' : 'py-4'}>
+    <section>
       <div
         className={`grid grid-cols-1 sm:grid-cols-2 ${
           cards.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
@@ -96,68 +98,35 @@ export default function CategoryCards({
       >
         {cards.map((cat) => {
           const Icon = cat.icon;
-          const isSelected = activeSlug === cat.slug || (!activeSlug && cat.slug === 'all');
+          const isSelected = activeSlug === cat.slug;
           const targetUrl = `/categorias/${cat.slug}`;
 
           return (
             <Link
               key={cat.slug}
               href={targetUrl}
-              className={`p-6 rounded-3xl transition-all duration-300 flex flex-col justify-between min-h-[200px] hover:-translate-y-1.5 ${
-                cat.isDark
-                  ? 'bg-slate-900 text-white shadow-xl hover:shadow-2xl hover:bg-slate-950 border border-slate-800'
-                  : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-100 dark:border-slate-800 card-float hover:border-blue-300 dark:hover:border-blue-500 hover:shadow-xl'
-              } ${
-                isSelected
-                  ? 'ring-4 ring-cyan-400/60 scale-[1.02]'
-                  : ''
+              className={`group apple-surface apple-card-hover rounded-[22px] p-5 sm:p-6 flex flex-col justify-between min-h-[164px] active:scale-[0.99] ${
+                isSelected ? 'ring-2 ring-[#0071e3] dark:ring-[#2997ff]' : ''
               }`}
             >
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 <div className="flex items-center justify-between">
                   <div
-                    className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                      cat.isDark
-                        ? 'bg-white/10 text-cyan-300'
-                        : 'bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-cyan-400'
-                    }`}
+                    className={`w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0 transition-transform duration-300 ease-apple group-hover:scale-105 ${cat.accent}`}
                   >
-                    <Icon className="w-5 h-5" />
+                    <Icon className="w-[19px] h-[19px]" />
                   </div>
-                  {isSelected && (
-                    <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-cyan-400 text-slate-950 uppercase tracking-wide shrink-0">
-                      Ativo
-                    </span>
-                  )}
+                  <ChevronRight className="w-4 h-4 text-[#8e8e93] opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-300 ease-apple" />
                 </div>
 
                 <div>
-                  <h3
-                    className={`font-black text-xs sm:text-sm tracking-tight leading-snug uppercase ${
-                      cat.isDark ? 'text-white' : 'text-slate-900 dark:text-white'
-                    }`}
-                  >
+                  <h3 className="font-semibold text-[15px] tracking-[-0.015em] text-[#1d1d1f] dark:text-[#f5f5f7] leading-snug">
                     {cat.name}
                   </h3>
-                  <p
-                    className={`text-xs mt-1.5 line-clamp-2 leading-relaxed ${
-                      cat.isDark ? 'text-slate-300' : 'text-slate-500 dark:text-slate-300'
-                    }`}
-                  >
+                  <p className="text-xs text-[#6e6e73] dark:text-[#a1a1a6] mt-1 line-clamp-2 leading-relaxed">
                     {cat.description}
                   </p>
                 </div>
-              </div>
-
-              <div
-                className={`pt-3.5 flex items-center text-xs font-bold gap-1 transition ${
-                  cat.isDark
-                    ? 'text-cyan-300 hover:text-cyan-200'
-                    : 'text-blue-600 dark:text-cyan-400 hover:text-blue-800 dark:hover:text-cyan-300'
-                }`}
-              >
-                <span>Acessar</span>
-                <span className="text-sm">→</span>
               </div>
             </Link>
           );

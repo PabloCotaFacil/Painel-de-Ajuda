@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Play, Video, Loader2 } from 'lucide-react';
+import { Play, Loader2 } from 'lucide-react';
 
 interface VideoPlayerProps {
   url: string;
@@ -57,7 +57,6 @@ export function getEmbedInfo(
 ): { type: 'iframe' | 'video'; src: string; provider: 'youtube' | 'vimeo' | 'other' } {
   const trimmed = (rawUrl || '').trim();
 
-  // 1. YouTube
   const ytId = extractYouTubeId(trimmed);
   if (ytId) {
     const params = new URLSearchParams({
@@ -79,7 +78,6 @@ export function getEmbedInfo(
     };
   }
 
-  // 2. Vimeo
   const vimeo = extractVimeoInfo(trimmed);
   if (vimeo) {
     const params = new URLSearchParams();
@@ -126,57 +124,48 @@ export default function VideoPlayer({ url, title, videoType }: VideoPlayerProps)
 
   return (
     <div
-      className={`relative mx-auto overflow-hidden bg-slate-950 rounded-2xl shadow-xl border border-slate-800 ${
-        isReel
-          ? 'max-w-xs aspect-[9/16] w-full'
-          : 'w-full aspect-video'
+      className={`relative mx-auto overflow-hidden bg-black rounded-2xl shadow-apple-float border border-black/[0.08] dark:border-white/[0.1] ${
+        isReel ? 'max-w-xs aspect-[9/16] w-full' : 'w-full aspect-video'
       }`}
     >
-      {/* Fachada Facade (Carrega apenas o poster leve inicialmente para máxima velocidade) */}
       {!isPlaying && (
-        <div
+        <button
+          type="button"
           onClick={handleStartPlay}
-          className="absolute inset-0 z-20 cursor-pointer group flex flex-col items-center justify-center bg-slate-900"
+          aria-label={title ? `Reproduzir ${title}` : 'Reproduzir vídeo'}
+          className="absolute inset-0 z-20 cursor-pointer group flex items-center justify-center bg-[#1c1c1e] w-full h-full focus:outline-none"
         >
           {poster ? (
             <img
               src={poster}
               alt={title || 'Capa do vídeo'}
-              className="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:opacity-95 group-hover:scale-105 transition-all duration-300"
+              className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500 ease-apple"
               loading="lazy"
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900" />
+            <div className="absolute inset-0 gradient-hero" />
           )}
 
-          <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors" />
+          <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors duration-300" />
 
-          {/* Botão Play estilizado */}
-          <div className="relative z-10 w-16 h-16 rounded-full bg-blue-600/90 text-white flex items-center justify-center shadow-2xl group-hover:scale-115 group-hover:bg-blue-600 transition-all duration-200 ring-4 ring-white/20">
+          <div className="relative z-10 w-16 h-16 rounded-full bg-white/25 hover:bg-white/35 backdrop-blur-xl text-white flex items-center justify-center shadow-2xl border border-white/30 group-hover:scale-105 active:scale-95 transition-all duration-300 ease-apple">
             <Play className="w-7 h-7 ml-1 fill-white" />
           </div>
-
-          <div className="relative z-10 mt-3 text-center px-4">
-            <span className="text-xs font-black text-white bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-full border border-white/10 shadow-sm inline-block">
-              Clique para assistir
-            </span>
-          </div>
-        </div>
+        </button>
       )}
 
-      {/* Reprodutor Iframe / Video após interação */}
       {isPlaying && (
         <>
           {isLoading && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950">
-              <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black">
+              <Loader2 className="w-7 h-7 text-white/70 animate-spin" />
             </div>
           )}
 
           {embed.type === 'iframe' ? (
             <iframe
               src={embed.src}
-              title={title || 'Vídeo de Treinamento'}
+              title={title || 'Vídeo'}
               onLoad={() => setIsLoading(false)}
               className="w-full h-full border-0 absolute inset-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

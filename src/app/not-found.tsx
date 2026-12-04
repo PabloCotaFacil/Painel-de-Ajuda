@@ -1,40 +1,35 @@
 import Link from 'next/link';
-import { FileQuestion, Home, ArrowLeft } from 'lucide-react';
+import { FileQuestion } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div className="max-w-xl mx-auto py-16 px-4 text-center">
-      <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 card-shadow space-y-6">
-        <div className="w-16 h-16 bg-blue-50 text-blue-700 rounded-3xl flex items-center justify-center mx-auto">
-          <FileQuestion className="w-8 h-8" />
+    <div className="max-w-md mx-auto py-20 px-4 text-center">
+      <div className="apple-surface rounded-[28px] p-10 space-y-6">
+        <div className="w-14 h-14 bg-black/[0.04] dark:bg-white/[0.08] text-[#6e6e73] dark:text-[#a1a1a6] rounded-2xl flex items-center justify-center mx-auto">
+          <FileQuestion className="w-7 h-7" />
         </div>
 
         <div className="space-y-2">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-600 bg-cyan-50 px-3 py-1 rounded-full">
-            Página ou Material Não Encontrado
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mt-2">
-            Material ou Categoria Indisponível
+          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+            Página não encontrada
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm mx-auto">
-            O material ou categoria que você tentou acessar não foi localizado ou foi atualizado recentemente.
+          <p className="text-[13px] text-[#6e6e73] dark:text-[#a1a1a6] leading-relaxed">
+            O material ou categoria pode ter sido movido ou removido.
           </p>
         </div>
 
-        <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row justify-center gap-3">
+        <div className="flex flex-col sm:flex-row justify-center gap-2.5 pt-2">
           <Link
             href="/"
-            className="inline-flex items-center justify-center space-x-2 bg-blue-700 hover:bg-blue-800 text-white font-extrabold px-5 py-3 rounded-xl transition shadow text-xs"
+            className="inline-flex items-center justify-center bg-[#0071e3] hover:bg-[#0077ed] text-white font-medium px-5 py-2.5 rounded-full transition-all duration-200 active:scale-[0.98] text-[13px]"
           >
-            <Home className="w-4 h-4" />
-            <span>Voltar para o Início</span>
+            Ir para o Início
           </Link>
           <Link
             href="/categorias/all"
-            className="inline-flex items-center justify-center space-x-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold px-5 py-3 rounded-xl transition text-xs"
+            className="inline-flex items-center justify-center bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#1d1d1f] dark:text-[#f5f5f7] font-medium px-5 py-2.5 rounded-full transition-all duration-200 active:scale-[0.98] text-[13px]"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Ver Todos os Materiais</span>
+            Biblioteca
           </Link>
         </div>
       </div>

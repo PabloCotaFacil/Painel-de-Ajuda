@@ -32,76 +32,87 @@ export default function AdminLoginPage() {
         router.push('/admin/materiais');
         router.refresh();
       }
-    } catch (err) {
+    } catch {
       setError('Erro ao conectar ao servidor');
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-md mx-auto py-12 px-4">
-      <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 card-shadow space-y-6">
-        <div className="text-center space-y-2">
-          <div className="flex justify-center mb-3">
-            <Image
-              src="/painel-icon.png"
-              alt="Painel Operacional CotaFácil"
-              width={64}
-              height={64}
-              className="w-16 h-16 object-contain drop-shadow-md"
-            />
+    <div className="max-w-[400px] mx-auto py-14 sm:py-20 px-4">
+      <div className="apple-surface rounded-[28px] p-8 sm:p-10 space-y-7">
+        <div className="text-center space-y-3">
+          <div className="flex justify-center">
+            <div className="w-16 h-16">
+              <Image
+                src="/cotafacil-icon.png"
+                alt="CotaFácil"
+                width={128}
+                height={128}
+                priority
+                className="w-full h-full object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.18)]"
+              />
+            </div>
           </div>
-          <h1 className="text-2xl font-black text-slate-900">Acesso Administrativo</h1>
-          <p className="text-xs text-slate-500">
-            Digite seu login e senha para gerenciar materiais, treinamentos e regras.
-          </p>
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-[-0.03em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+              Acesso Administrativo
+            </h1>
+            <p className="text-xs text-[#6e6e73] dark:text-[#a1a1a6]">
+              Painel Operacional CotaFácil
+            </p>
+          </div>
         </div>
 
         {error && (
-          <div className="bg-rose-50 text-rose-800 text-xs font-bold p-3.5 rounded-xl border border-rose-200 text-center">
+          <div className="animate-apple-pop bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-medium px-4 py-3 rounded-2xl text-center">
             {error}
           </div>
         )}
 
         <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="text-xs font-extrabold text-slate-700 block mb-1">USUÁRIO / LOGIN</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-[#6e6e73] dark:text-[#a1a1a6] block pl-1">
+              Usuário
+            </label>
             <div className="relative">
+              <User className="w-4 h-4 text-[#8e8e93] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="ex: admin"
+                placeholder="admin"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="w-full pl-10 pr-4 py-3 bg-[#f5f5f7] dark:bg-[#2c2c2e] border border-transparent focus:border-[#0071e3]/40 dark:focus:border-[#2997ff]/50 rounded-2xl text-[14px] text-[#1d1d1f] dark:text-[#f5f5f7] placeholder-[#8e8e93] focus:bg-white dark:focus:bg-[#1c1c1e] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition-all"
                 required
                 autoFocus
               />
-              <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
             </div>
           </div>
 
-          <div>
-            <label className="text-xs font-extrabold text-slate-700 block mb-1">SENHA</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-[#6e6e73] dark:text-[#a1a1a6] block pl-1">
+              Senha
+            </label>
             <div className="relative">
+              <Lock className="w-4 h-4 text-[#8e8e93] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl font-bold text-slate-900 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="w-full pl-10 pr-4 py-3 bg-[#f5f5f7] dark:bg-[#2c2c2e] border border-transparent focus:border-[#0071e3]/40 dark:focus:border-[#2997ff]/50 rounded-2xl text-[14px] text-[#1d1d1f] dark:text-[#f5f5f7] placeholder-[#8e8e93] focus:bg-white dark:focus:bg-[#1c1c1e] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition-all"
                 required
               />
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
             </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-blue-700 hover:bg-blue-800 text-white font-extrabold rounded-xl transition shadow-md text-sm flex items-center justify-center space-x-2 mt-2"
+            className="w-full py-3 bg-[#0071e3] hover:bg-[#0077ed] disabled:opacity-60 text-white font-medium rounded-full transition-all duration-200 active:scale-[0.98] text-[14px] flex items-center justify-center gap-2 mt-2"
           >
-            <span>{loading ? 'Validando acesso...' : 'Entrar no Painel'}</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>{loading ? 'Entrando...' : 'Entrar'}</span>
+            {!loading && <ArrowRight className="w-4 h-4" />}
           </button>
         </form>
       </div>

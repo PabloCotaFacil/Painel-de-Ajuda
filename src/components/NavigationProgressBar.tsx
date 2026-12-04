@@ -26,7 +26,6 @@ export default function NavigationProgressBar() {
         !e.ctrlKey &&
         !e.metaKey
       ) {
-        // Ignora se for para o mesmo pathname sem search
         if (href !== window.location.pathname + window.location.search) {
           setLoading(true);
         }
@@ -40,8 +39,11 @@ export default function NavigationProgressBar() {
   if (!loading) return null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-transparent pointer-events-none">
-      <div className="h-full bg-gradient-to-r from-blue-600 via-cyan-400 to-blue-500 animate-pulse duration-700 w-full shadow-[0_0_10px_rgba(6,182,212,0.8)]" />
+    <div className="fixed top-0 left-0 right-0 z-[60] h-[2px] bg-black/[0.04] dark:bg-white/[0.06] overflow-hidden pointer-events-none">
+      <div
+        className="h-full w-1/3 bg-gradient-to-r from-transparent via-[#0071e3] dark:via-[#2997ff] to-transparent"
+        style={{ animation: 'appleProgressSweep 1.1s cubic-bezier(0.22, 1, 0.36, 1) infinite' }}
+      />
     </div>
   );
 }

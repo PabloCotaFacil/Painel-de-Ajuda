@@ -72,45 +72,50 @@ export async function getFastArticlesList() {
   const cached = getCached<any[]>('articles:fast-list', 120000);
   if (cached) return cached;
 
-  const articles = await prisma.article.findMany({
-    where: {
-      category: {
-        slug: {
-          notIn: REMOVED_CATEGORY_SLUGS,
+  try {
+    const articles = await prisma.article.findMany({
+      where: {
+        category: {
+          slug: {
+            notIn: REMOVED_CATEGORY_SLUGS,
+          },
         },
       },
-    },
-    select: {
-      id: true,
-      title: true,
-      summary: true,
-      videoUrl: true,
-      videoType: true,
-      categoryId: true,
-      updatedAt: true,
-      createdAt: true,
-      category: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          description: true,
-          icon: true,
+      select: {
+        id: true,
+        title: true,
+        summary: true,
+        videoUrl: true,
+        videoType: true,
+        categoryId: true,
+        updatedAt: true,
+        createdAt: true,
+        category: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            description: true,
+            icon: true,
+          },
+        },
+        attachments: {
+          select: {
+            id: true,
+            name: true,
+            fileType: true,
+          },
         },
       },
-      attachments: {
-        select: {
-          id: true,
-          name: true,
-          fileType: true,
-        },
-      },
-    },
-    orderBy: { updatedAt: 'desc' },
-  });
+      orderBy: { updatedAt: 'desc' },
+    });
 
-  setCached('articles:fast-list', articles);
-  return articles;
+    setCached('articles:fast-list', articles);
+    return articles;
+  } catch (error) {
+    console.error('Erro ao buscar artigos:', error);
+    return [];
+  }
 }
 
 /**
@@ -120,9 +125,14 @@ export async function getFastHeroBanner() {
   const cached = getCached<any>('banner:default', 60000);
   if (cached) return cached;
 
-  let heroBanner = await prisma.heroBanner.findUnique({
-    where: { id: 'default-hero' },
-  });
+  let heroBanner = null;
+  try {
+    heroBanner = await prisma.heroBanner.findUnique({
+      where: { id: 'default-hero' },
+    });
+  } catch (error) {
+    console.error('Erro ao buscar hero banner:', error);
+  }
 
   if (!heroBanner) {
     heroBanner = {

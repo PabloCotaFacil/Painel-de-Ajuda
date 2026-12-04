@@ -20,9 +20,9 @@ export default function ArticleReadingProgress() {
   if (completion <= 0) return null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 h-1 z-50 pointer-events-none bg-transparent">
+    <div className="fixed top-0 left-0 right-0 h-[2px] z-[60] pointer-events-none bg-transparent">
       <div
-        className="h-full bg-gradient-to-r from-blue-600 via-cyan-400 to-emerald-400 transition-all duration-150 ease-out shadow-sm"
+        className="h-full bg-[#0071e3] dark:bg-[#2997ff] transition-[width] duration-150 ease-out"
         style={{ width: `${completion}%` }}
       />
     </div>

@@ -18,11 +18,7 @@ export default function AdminArticleEditButton({ articleId }: { articleId: strin
           return;
         }
         const data = await res.json().catch(() => null);
-        if (data && data.isAdmin === true && data.username) {
-          setIsAdmin(true);
-        } else {
-          setIsAdmin(false);
-        }
+        setIsAdmin(Boolean(data && data.isAdmin === true && data.username));
       })
       .catch(() => {
         setIsAdmin(false);
@@ -34,10 +30,10 @@ export default function AdminArticleEditButton({ articleId }: { articleId: strin
   return (
     <Link
       href={`/admin/materiais?edit=${articleId}`}
-      className="inline-flex items-center space-x-1.5 text-xs font-bold bg-amber-400 hover:bg-amber-500 text-slate-950 px-4 py-2 rounded-xl transition shadow-sm"
+      className="inline-flex items-center gap-1.5 text-xs font-medium bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f] hover:opacity-90 px-3.5 py-1.5 rounded-full transition-all duration-200 active:scale-[0.97]"
     >
-      <Edit2 className="w-4 h-4" />
-      <span>Editar este Material</span>
+      <Edit2 className="w-3.5 h-3.5" />
+      <span>Editar</span>
     </Link>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Share2, Check, Copy } from 'lucide-react';
+import { Share2, Check } from 'lucide-react';
 
 interface ArticleShareButtonProps {
   title: string;
@@ -13,25 +13,21 @@ export default function ArticleShareButton({ title, summary }: ArticleShareButto
 
   const handleShare = async () => {
     const url = typeof window !== 'undefined' ? window.location.href : '';
-    const shareText = `*${title}*\n${summary ? `${summary}\n\n` : ''}Confira as regras e manuais completos: ${url}`;
+    const shareText = `*${title}*\n${summary ? `${summary}\n\n` : ''}${url}`;
 
     if (navigator.share) {
       try {
-        await navigator.share({
-          title,
-          text: shareText,
-          url,
-        });
+        await navigator.share({ title, text: shareText, url });
         return;
-      } catch (err) {
-        // Fallback para cópia para a área de transferência
+      } catch {
+        // Fallback
       }
     }
 
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      setTimeout(() => setCopied(false), 2200);
     } catch (e) {
       console.error(e);
     }
@@ -41,21 +37,20 @@ export default function ArticleShareButton({ title, summary }: ArticleShareButto
     <button
       type="button"
       onClick={handleShare}
-      className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition shadow-sm ${
+      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 active:scale-[0.97] ${
         copied
-          ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
-          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
+          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+          : 'bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#1d1d1f] dark:text-[#f5f5f7]'
       }`}
-      title="Compartilhar ou copiar link do material"
     >
       {copied ? (
         <>
-          <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-          <span>Link Copiado!</span>
+          <Check className="w-3.5 h-3.5" />
+          <span>Copiado</span>
         </>
       ) : (
         <>
-          <Share2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+          <Share2 className="w-3.5 h-3.5" />
           <span>Compartilhar</span>
         </>
       )}

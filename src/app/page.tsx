@@ -6,14 +6,8 @@ import { getOrSeedCategories } from '@/lib/categories';
 import { getFastArticlesList, getFastHeroBanner } from '@/lib/cache';
 import { smartSearchArticles } from '@/lib/search';
 import Link from 'next/link';
-import {
-  Search,
-  Info,
-  ChevronRight,
-  Layers,
-} from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
 
-// ISR com revalidação a cada 30 segundos: entrega imediata do cache de borda (CDN)
 export const revalidate = 30;
 
 export default async function HomePage({
@@ -23,7 +17,6 @@ export default async function HomePage({
 }) {
   const query = searchParams.q || '';
 
-  // Executa todas as leituras em paralelo usando cache em memória
   const [categories, heroBanner, allArticles] = await Promise.all([
     getOrSeedCategories(),
     getFastHeroBanner(),
@@ -32,80 +25,39 @@ export default async function HomePage({
 
   const rawArticles = query.trim()
     ? smartSearchArticles(allArticles, query)
-    : allArticles.slice(0, 16);
+    : allArticles.slice(0, 12);
 
-  // Otimização: remove o corpo pesado 'content' antes de enviar para os cards no navegador
   const articles = rawArticles.map(({ content, ...rest }: any) => rest);
 
   return (
-    <div className="space-y-8">
-      {/* ============================================================ */}
-      {/* BEVI-AJUDA STYLE HERO BANNER COMPACTO EM ALTURA & PANORÂMICO */}
-      {/* ============================================================ */}
-      <div className="gradient-hero rounded-3xl px-5 sm:px-8 py-6 sm:py-7 text-white shadow-xl relative overflow-hidden">
-        {/* GRAFISMOS VETORIAIS EXCLUSIVOS NO FUNDO (ONDAS E CÍRCULOS) */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
-          {/* Ondas orgânicas fluidas */}
-          <svg
-            className="absolute -right-20 -top-24 w-[550px] h-[550px] opacity-15 text-white"
-            viewBox="0 0 500 500"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <circle cx="250" cy="250" r="220" stroke="currentColor" strokeWidth="2.5" strokeDasharray="6 6" />
-            <circle cx="250" cy="250" r="170" stroke="currentColor" strokeWidth="4" />
-            <circle cx="250" cy="250" r="110" stroke="currentColor" strokeWidth="2" />
-            <path
-              d="M 50,250 C 120,120 380,380 450,250"
-              stroke="currentColor"
-              strokeWidth="3"
-            />
-          </svg>
-
-          {/* Grafismo circular e arcos translúcidos à esquerda */}
-          <svg
-            className="absolute -left-32 -bottom-32 w-[420px] h-[420px] opacity-10 text-cyan-200"
-            viewBox="0 0 400 400"
-            fill="none"
-          >
-            <circle cx="200" cy="200" r="190" stroke="currentColor" strokeWidth="2" />
-            <circle cx="200" cy="200" r="130" stroke="currentColor" strokeWidth="3" strokeDasharray="8 8" />
-            <circle cx="200" cy="200" r="80" stroke="currentColor" strokeWidth="2" />
-          </svg>
-
-          {/* Gradiente de iluminação suave */}
-          <div className="absolute top-0 right-1/4 w-80 h-80 bg-cyan-400/20 rounded-full blur-3xl" />
+    <div className="space-y-8 sm:space-y-10">
+      {/* Apple Editorial Hero */}
+      <section className="gradient-hero rounded-[28px] px-6 sm:px-10 py-8 sm:py-11 text-white relative overflow-hidden shadow-apple-float border border-white/[0.08]">
+        {/* Subtle ambient lighting */}
+        <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
+          <div className="absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-[#2997ff]/15 blur-[100px]" />
+          <div className="absolute -bottom-32 -left-20 w-[340px] h-[340px] rounded-full bg-emerald-400/10 blur-[100px]" />
         </div>
 
-        {/* HERO CONTENT */}
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          {/* Coluna Esquerda: Textos de Boas-Vindas & Chamada */}
-          <div className="lg:col-span-7 space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-cyan-200 text-xs sm:text-sm font-bold tracking-wide">
-                Olá! Bem-vindo ao Hub de Apoio CotaFácil.
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            {heroBanner.badgeText && (
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-medium tracking-wide bg-white/[0.1] backdrop-blur-md text-white/90 border border-white/[0.12]">
+                {heroBanner.badgeText}
               </span>
-              {heroBanner.badgeText && (
-                <div className="inline-flex items-center space-x-1.5 bg-white/15 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] text-cyan-200 font-bold border border-white/20">
-                  <span className="w-2 h-2 rounded-full bg-cyan-300 inline-block animate-pulse" />
-                  <span>{heroBanner.badgeText}</span>
-                </div>
-              )}
-            </div>
+            )}
 
-            <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black leading-tight tracking-tight text-white">
-                {heroBanner.title || 'Como podemos te ajudar?'}
-              </h1>
-              {heroBanner.subtitle && (
-                <p className="text-blue-100 text-xs sm:text-sm mt-1.5 max-w-xl leading-relaxed">
-                  {heroBanner.subtitle}
-                </p>
-              )}
-            </div>
+            <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-semibold leading-[1.08] tracking-[-0.03em] text-white">
+              {heroBanner.title || 'Como podemos ajudar?'}
+            </h1>
+
+            {heroBanner.subtitle && (
+              <p className="text-sm sm:text-[15px] text-white/70 max-w-xl leading-relaxed font-normal">
+                {heroBanner.subtitle}
+              </p>
+            )}
           </div>
 
-          {/* Coluna Direita: Cards Clicáveis Moldáveis ou Player de Vídeo */}
           <div className="lg:col-span-5 flex flex-col justify-center">
             <HeroMedia
               mediaType={heroBanner.mediaType}
@@ -115,113 +67,63 @@ export default async function HomePage({
             />
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* ROLAGEM AUTOMÁTICA VISUAL PARA A BUSCA */}
       <SearchResultsAnchor query={query} />
 
-      {/* CARDS DE CATEGORIAS FLUTUANTES (DINÂMICOS DO BANCO) */}
-      <CategoryCards floating={true} initialCategories={categories} />
+      {/* Categories Bento Grid */}
+      <CategoryCards initialCategories={categories} />
 
-      {/* SEÇÃO "ÚLTIMAS ATUALIZAÇÕES" / RESULTADOS DA PESQUISA */}
-      <section id="materiais-section" className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800 card-shadow space-y-6 scroll-mt-28 transition-colors">
-        {query && (
-          <div className="bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-900 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm animate-in fade-in duration-300">
-            <div className="flex items-center space-x-3.5">
-              <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow">
-                <Search className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                  Pesquisa inteligente por: <span className="text-blue-600 dark:text-blue-400 font-black">&quot;{query}&quot;</span>
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                  {articles.length === 0
-                    ? 'Nenhum material correspondente encontrado.'
-                    : articles.length === 1
-                    ? '1 material encontrado por relevância de termos:'
-                    : `${articles.length} materiais encontrados e ordenados por relevância:`}
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/"
-              className="text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-slate-900 bg-white dark:bg-slate-800 hover:bg-slate-100 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm transition whitespace-nowrap self-start sm:self-auto"
-            >
-              ✕ Limpar busca
-            </Link>
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <h2 className="text-2xl font-black text-blue-900 dark:text-white flex items-center gap-2 tracking-tight">
-              <span className="w-2.5 h-6 bg-cyan-500 rounded-full inline-block"></span>
-              {query ? `Materiais encontrados para "${query}"` : 'Últimas atualizações'}
+      {/* Recent Updates / Search Results */}
+      <section id="materiais-section" className="space-y-5 scroll-mt-28">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h2 className="text-2xl sm:text-[28px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] tracking-[-0.025em]">
+              {query ? `Resultados para "${query}"` : 'Atualizações recentes'}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {query
-                ? `Encontrados ${articles.length} materiais correspondentes (busca por termos únicos ou combinados)`
-                : 'Consulte os comunicados, regras de esteiras e manuais atualizados recentemente'}
-            </p>
+            {query && (
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white bg-black/[0.05] dark:bg-white/[0.08] px-3 py-1 rounded-full transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Limpar</span>
+              </Link>
+            )}
           </div>
 
           <Link
             href="/categorias/all"
-            className="text-xs font-extrabold text-blue-600 dark:text-blue-400 hover:text-blue-800 flex items-center gap-1 transition shrink-0"
+            className="inline-flex items-center gap-1 text-[13px] font-medium text-[#0071e3] dark:text-[#2997ff] hover:underline transition-colors shrink-0 group"
           >
-            <span>Ver biblioteca completa</span>
-            <ChevronRight className="w-4 h-4" />
+            <span>Ver biblioteca</span>
+            <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-200" />
           </Link>
         </div>
 
-        {/* LISTA RÁPIDA EM 2 COLUNAS */}
-        {articles.length > 0 && !query && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 pb-6 border-b border-slate-100 dark:border-slate-800">
-            {articles.slice(0, 8).map((art) => (
+        {articles.length === 0 ? (
+          <div className="apple-surface rounded-3xl p-12 text-center">
+            <p className="text-sm font-medium text-[#6e6e73] dark:text-[#a1a1a6]">
+              {query
+                ? `Nenhum material encontrado para "${query}".`
+                : 'Nenhum material publicado ainda.'}
+            </p>
+            {query && (
               <Link
-                key={art.id}
-                href={`/artigos/${art.id}`}
-                className="group flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
+                href="/"
+                className="inline-flex items-center mt-3 text-[13px] font-medium text-[#0071e3] dark:text-[#2997ff] hover:underline"
               >
-                <div className="flex items-center space-x-2.5 min-w-0 pr-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 group-hover:scale-125 transition shrink-0"></span>
-                  <span className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition truncate">
-                    {art.title}
-                  </span>
-                </div>
-                <div className="text-cyan-600 dark:text-cyan-400 group-hover:text-blue-600 shrink-0">
-                  <Info className="w-4 h-4" />
-                </div>
+                Limpar busca
               </Link>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {articles.map((art) => (
+              <ArticleCard key={art.id} article={art} />
             ))}
           </div>
         )}
-
-        {/* GALERIA COMPLETA DE CARDS */}
-        <div>
-          <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-            <Layers className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-            <span>Materiais em Destaque</span>
-          </h3>
-
-          {articles.length === 0 ? (
-            <div className="bg-slate-50 dark:bg-slate-800/40 rounded-2xl p-12 text-center border border-dashed border-slate-200 dark:border-slate-700">
-              <p className="text-slate-500 dark:text-slate-400 text-sm font-semibold">
-                Nenhum material encontrado com o termo pesquisado.
-              </p>
-              <Link href="/" className="text-xs font-bold text-blue-700 dark:text-blue-400 hover:underline mt-2 inline-block">
-                Limpar busca
-              </Link>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {articles.map((art) => (
-                <ArticleCard key={art.id} article={art} />
-              ))}
-            </div>
-          )}
-        </div>
       </section>
     </div>
   );

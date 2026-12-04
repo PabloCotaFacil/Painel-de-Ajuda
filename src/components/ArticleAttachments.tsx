@@ -26,25 +26,18 @@ export default function ArticleAttachments({ attachments }: ArticleAttachmentsPr
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
 
-  // Helper para converter URL em formato embeddable
   const getEmbedUrl = (rawUrl: string): string => {
     if (!rawUrl) return '';
-
-    // Google Drive: converter link de visualização para /preview
     const gdriveMatch = rawUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
     if (gdriveMatch && gdriveMatch[1]) {
       return `https://drive.google.com/file/d/${gdriveMatch[1]}/preview`;
     }
-
-    // Se for URL da API de arquivos (/api/files/[id])
     if (rawUrl.startsWith('/api/files/')) {
       return `${rawUrl}#toolbar=1&navpanes=1`;
     }
-
     return rawUrl;
   };
 
-  // Gerencia conversão de data URI para Blob URL para evitar restrições de navegadores
   useEffect(() => {
     if (!selectedFile) {
       if (blobUrl) {
@@ -55,7 +48,10 @@ export default function ArticleAttachments({ attachments }: ArticleAttachmentsPr
     }
 
     const url = selectedFile.fileUrl;
-    if (url.startsWith('data:application/pdf;base64,') || url.startsWith('data:application/octet-stream;base64,')) {
+    if (
+      url.startsWith('data:application/pdf;base64,') ||
+      url.startsWith('data:application/octet-stream;base64,')
+    ) {
       try {
         const base64 = url.split(',')[1];
         const binary = atob(base64);
@@ -67,7 +63,7 @@ export default function ArticleAttachments({ attachments }: ArticleAttachmentsPr
         const blob = new Blob([bytes], { type: 'application/pdf' });
         const newBlobUrl = URL.createObjectURL(blob);
         setBlobUrl(newBlobUrl);
-      } catch (e) {
+      } catch {
         setBlobUrl(url);
       }
     } else {
@@ -85,7 +81,6 @@ export default function ArticleAttachments({ attachments }: ArticleAttachmentsPr
 
   const handleOpenViewer = (file: Attachment) => {
     setSelectedFile(file);
-    // Rolagem suave até o leitor caso não esteja em tela cheia
     setTimeout(() => {
       const viewerEl = document.getElementById('pdf-viewer-section');
       if (viewerEl) {
@@ -141,25 +136,13 @@ export default function ArticleAttachments({ attachments }: ArticleAttachmentsPr
 
   return (
     <div className="space-y-4">
-      {/* SEÇÃO PRINCIPAL DE DOCUMENTOS */}
-      <div className="bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl p-5 border border-emerald-200 dark:border-emerald-800/60 space-y-3.5 shadow-sm transition-colors">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center space-x-2">
-            <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
-              <FileText className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-xs font-black text-emerald-950 dark:text-emerald-200 uppercase tracking-wider">
-                Documentos & Manuais Disponíveis ({attachments.length})
-              </h3>
-              <p className="text-[11px] text-emerald-800 dark:text-emerald-300/90">
-                Você pode visualizar qualquer manual na tela ou fazer o download para seu dispositivo.
-              </p>
-            </div>
-          </div>
+      <div className="bg-[#f5f5f7] dark:bg-[#2c2c2e]/60 rounded-2xl p-4 sm:p-5 border border-black/[0.05] dark:border-white/[0.08] space-y-3.5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6e6e73] dark:text-[#a1a1a6]">
+            Documentos ({attachments.length})
+          </h3>
         </div>
 
-        {/* LISTAGEM DE ARQUIVOS */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {attachments.map((file) => {
             const isViewingThis = selectedFile?.id === file.id;
@@ -167,50 +150,45 @@ export default function ArticleAttachments({ attachments }: ArticleAttachmentsPr
             return (
               <div
                 key={file.id}
-                className={`bg-white dark:bg-slate-800/90 rounded-xl p-3.5 border transition-all duration-200 flex flex-col justify-between gap-3 shadow-sm ${
+                className={`bg-white dark:bg-[#1c1c1e] rounded-2xl p-3.5 border transition-all duration-200 flex flex-col justify-between gap-3 ${
                   isViewingThis
-                    ? 'border-blue-500 ring-2 ring-blue-400/40 shadow-md'
-                    : 'border-emerald-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500'
+                    ? 'border-[#0071e3] dark:border-[#2997ff] ring-2 ring-[#0071e3]/15'
+                    : 'border-black/[0.06] dark:border-white/[0.08] hover:border-black/[0.14] dark:hover:border-white/[0.18]'
                 }`}
               >
-                <div className="flex items-start space-x-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 mt-0.5">
-                    <FileText className="w-5 h-5" />
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#0071e3]/10 dark:bg-[#2997ff]/15 text-[#0071e3] dark:text-[#2997ff] flex items-center justify-center shrink-0">
+                    <FileText className="w-[18px] h-[18px]" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-slate-900 dark:text-white leading-snug break-words">
+                    <p className="text-[13px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7] leading-snug break-words">
                       {file.name}
                     </p>
-                    <span className="inline-block text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded mt-1 border border-emerald-100 dark:border-emerald-800">
-                      PDF Oficial
-                    </span>
+                    <span className="text-[11px] text-[#8e8e93]">PDF</span>
                   </div>
                 </div>
 
-                {/* BOTÕES DE AÇÃO: VISUALIZAR E BAIXAR */}
-                <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/80">
-                  {/* Botão de Visualizar na Tela */}
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleOpenViewer(file)}
-                    className={`flex-1 inline-flex items-center justify-center space-x-1.5 py-2 px-3 rounded-lg text-xs font-extrabold transition shadow-sm ${
+                    className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-medium transition-all duration-200 active:scale-[0.98] ${
                       isViewingThis
-                        ? 'bg-blue-600 text-white shadow-blue-500/20'
-                        : 'bg-blue-50 dark:bg-blue-950/70 hover:bg-blue-600 dark:hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white border border-blue-200 dark:border-blue-800 hover:border-transparent'
+                        ? 'bg-[#0071e3] text-white'
+                        : 'bg-[#0071e3]/10 dark:bg-[#2997ff]/15 hover:bg-[#0071e3] text-[#0071e3] dark:text-[#2997ff] hover:text-white'
                     }`}
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>{isViewingThis ? 'Visualizando' : 'Visualizar no Site'}</span>
+                    <span>{isViewingThis ? 'Aberto' : 'Visualizar'}</span>
                   </button>
 
-                  {/* Botão de Download Confiável */}
                   <button
                     type="button"
                     onClick={(e) => handleDownloadFile(e, file)}
-                    className="inline-flex items-center justify-center space-x-1 py-2 px-3 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-100 border border-slate-200 dark:border-slate-600 transition cursor-pointer"
-                    title="Baixar arquivo para o computador"
+                    className="inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-full text-xs font-medium bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] text-[#1d1d1f] dark:text-[#f5f5f7] transition-all duration-200 active:scale-[0.98]"
+                    aria-label="Baixar PDF"
                   >
-                    <Download className="w-3.5 h-3.5 text-slate-600 dark:text-slate-200" />
+                    <Download className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Baixar</span>
                   </button>
                 </div>
@@ -220,79 +198,61 @@ export default function ArticleAttachments({ attachments }: ArticleAttachmentsPr
         </div>
       </div>
 
-      {/* ============================================================ */}
-      {/* VISUALIZADOR DE PDF INTEGRADO NA PÁGINA                     */}
-      {/* ============================================================ */}
+      {/* Inline PDF Viewer */}
       {selectedFile && !isFullscreen && (
         <div
           id="pdf-viewer-section"
-          className="rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 shadow-2xl transition-all duration-300 animate-in fade-in"
+          className="animate-apple-pop rounded-2xl overflow-hidden bg-[#1c1c1e] border border-black/[0.1] dark:border-white/[0.1] shadow-apple-float"
         >
-          {/* BARRA SUPERIOR DO LEITOR */}
-          <div className="bg-slate-950 px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 text-white">
-            <div className="flex items-center space-x-2.5 min-w-0 pr-2">
-              <div className="w-6 h-6 rounded bg-blue-600 text-white flex items-center justify-center shrink-0">
-                <Eye className="w-3.5 h-3.5" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-xs font-black truncate block text-slate-100">
-                  {selectedFile.name}
-                </span>
-                <span className="text-[10px] text-cyan-400 font-semibold block">
-                  Leitor Interativo de PDF
-                </span>
-              </div>
+          <div className="bg-[#161617] px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] text-white">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <FileText className="w-4 h-4 text-[#2997ff] shrink-0" />
+              <span className="text-xs font-medium truncate text-white/90">
+                {selectedFile.name}
+              </span>
             </div>
 
-            <div className="flex items-center space-x-2 shrink-0">
-              {/* Botão de Tela Cheia */}
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsFullscreen(true)}
-                className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-bold transition border border-slate-700"
-                title="Expandir para tela cheia"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white/90 text-xs font-medium transition-colors"
               >
-                <Maximize2 className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Tela Cheia</span>
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Expandir</span>
               </button>
 
-              {/* Botão Abrir em Nova Aba */}
               <a
                 href={selectedFile.fileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-bold transition border border-slate-700"
-                title="Abrir em nova aba do navegador"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white/90 text-xs font-medium transition-colors"
+                aria-label="Abrir em nova aba"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-blue-400" />
-                <span className="hidden sm:inline">Nova Aba</span>
+                <ExternalLink className="w-3.5 h-3.5" />
               </a>
 
-              {/* Botão de Download Confiável */}
               <button
                 type="button"
                 onClick={(e) => handleDownloadFile(e, selectedFile)}
-                className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition shadow-sm cursor-pointer"
-                title="Baixar arquivo"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Baixar</span>
               </button>
 
-              {/* Botão Fechar Visualizador */}
               <button
                 type="button"
                 onClick={handleCloseViewer}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 transition border border-slate-700"
-                title="Fechar leitor"
+                className="p-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-white/70 hover:text-white transition-colors"
+                aria-label="Fechar"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* ÁREA DO IFRAME / LEITOR NATIVO */}
-          <div className="relative w-full h-[600px] sm:h-[720px] bg-slate-950">
+          <div className="relative w-full h-[600px] sm:h-[720px] bg-black">
             <iframe
               src={currentEmbedUrl}
               title={selectedFile.name}
@@ -303,72 +263,49 @@ export default function ArticleAttachments({ attachments }: ArticleAttachmentsPr
         </div>
       )}
 
-      {/* ============================================================ */}
-      {/* MODAL EM TELA CHEIA (FULLSCREEN IMMERSIVE READER)           */}
-      {/* ============================================================ */}
+      {/* Fullscreen Immersive Reader */}
       {selectedFile && isFullscreen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex flex-col p-2 sm:p-4 animate-in fade-in duration-200">
-          <div className="bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 flex flex-col flex-1 shadow-2xl">
-            {/* Header Modal */}
-            <div className="bg-slate-950 px-5 py-3 flex items-center justify-between border-b border-slate-800 text-white">
-              <div className="flex items-center space-x-3 min-w-0 pr-3">
-                <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
-                  <FileText className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <h4 className="text-sm font-black text-white truncate">
-                    {selectedFile.name}
-                  </h4>
-                  <span className="text-xs text-cyan-400 font-semibold">
-                    Modo Leitura em Tela Cheia
-                  </span>
-                </div>
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex flex-col p-2 sm:p-4 animate-apple-pop">
+          <div className="bg-[#1c1c1e] rounded-2xl overflow-hidden border border-white/[0.1] flex flex-col flex-1 shadow-2xl">
+            <div className="bg-[#161617] px-5 py-3 flex items-center justify-between border-b border-white/[0.08] text-white">
+              <div className="flex items-center gap-2.5 min-w-0 pr-3">
+                <FileText className="w-4 h-4 text-[#2997ff] shrink-0" />
+                <h4 className="text-sm font-medium text-white truncate">
+                  {selectedFile.name}
+                </h4>
               </div>
 
-              <div className="flex items-center space-x-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsFullscreen(false)}
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition border border-slate-700"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white/90 text-xs font-medium transition-colors"
                 >
-                  <Minimize2 className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>Sair de Tela Cheia</span>
+                  <Minimize2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Reduzir</span>
                 </button>
 
-                <a
-                  href={selectedFile.fileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition border border-slate-700"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-blue-400" />
-                  <span className="hidden sm:inline">Nova Aba</span>
-                </a>
-
-                <a
-                  href={selectedFile.fileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  download={selectedFile.fileUrl.startsWith('data:') ? selectedFile.name : undefined}
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition"
+                <button
+                  type="button"
+                  onClick={(e) => handleDownloadFile(e, selectedFile)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Baixar</span>
-                </a>
+                </button>
 
                 <button
                   type="button"
                   onClick={handleCloseViewer}
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-white transition border border-slate-700"
-                  title="Fechar"
+                  className="p-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-white/70 hover:text-white transition-colors"
+                  aria-label="Fechar"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Iframe Tela Cheia */}
-            <div className="flex-1 w-full bg-slate-950 relative">
+            <div className="flex-1 w-full bg-black relative">
               <iframe
                 src={currentEmbedUrl}
                 title={selectedFile.name}

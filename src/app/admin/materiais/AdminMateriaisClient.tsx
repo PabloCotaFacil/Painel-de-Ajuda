@@ -33,6 +33,7 @@ import VideoPlayer from '@/components/VideoPlayer';
 import RichTextEditor from '@/components/RichTextEditor';
 import AdminReelsManager from '@/components/AdminReelsManager';
 import AdminCategoriesManager from '@/components/AdminCategoriesManager';
+import BrandLogo from '@/components/BrandLogo';
 import { smartSearchArticles } from '@/lib/search';
 
 interface Attachment {
@@ -859,50 +860,41 @@ export default function AdminMateriaisClient({
   return (
     <div className="space-y-6">
       {/* Top Admin Header Bar */}
-      <div className="bg-slate-900 text-white rounded-3xl p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2">
-            <Shield className="w-5 h-5 text-cyan-400" />
-            <span className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
-              Painel Administrativo Privado
-            </span>
-          </div>
-          <h1 className="text-2xl font-black mt-1">Gestão de Materiais, Treinamentos & Regras</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Conectado como: <strong className="text-cyan-300">{currentUsername}</strong>
-          </p>
+      <div className="gradient-hero text-white rounded-[28px] p-6 sm:p-7 shadow-apple-float border border-white/[0.08] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <BrandLogo size="md" variant="inverted" subtitle={`Conectado como ${currentUsername}`} />
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-2.5">
           <Link
             href="/"
-            className="flex items-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition"
+            className="inline-flex items-center gap-1.5 bg-white/[0.1] hover:bg-white/[0.18] backdrop-blur-md text-white px-4 py-2 rounded-full text-xs font-medium border border-white/[0.12] transition-all duration-200 active:scale-[0.98]"
           >
-            <ExternalLink className="w-4 h-4 text-cyan-400" />
-            <span>Ver Portal Público</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Ver Portal</span>
           </Link>
           <button
             onClick={handleLogout}
-            className="flex items-center space-x-1.5 bg-rose-900/60 hover:bg-rose-900 text-rose-200 border border-rose-700/50 px-4 py-2 rounded-xl text-xs font-bold transition"
+            className="inline-flex items-center gap-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/25 px-4 py-2 rounded-full text-xs font-medium transition-all duration-200 active:scale-[0.98]"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
             <span>Sair</span>
           </button>
         </div>
       </div>
 
       {/* Main Navigation Tabs */}
-      <div className="bg-white p-2 rounded-2xl border border-slate-200 card-shadow flex flex-wrap gap-2">
+      <div className="apple-surface p-1.5 rounded-[20px] flex flex-wrap gap-1.5">
         <button
           onClick={() => setActiveTab('list')}
-          className={`flex-1 min-w-[160px] py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-2 transition ${
+          className={`flex-1 min-w-[140px] py-2.5 px-3.5 rounded-[14px] text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-200 ${
             activeTab === 'list'
-              ? 'bg-blue-700 text-white shadow-md'
-              : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+              ? 'bg-[#0071e3] text-white shadow-sm'
+              : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
           }`}
         >
-          <BookOpen className="w-4 h-4" />
-          <span>Materiais Cadastrados ({articles.length})</span>
+          <BookOpen className="w-3.5 h-3.5" />
+          <span>Materiais ({articles.length})</span>
         </button>
 
         <button
@@ -910,97 +902,97 @@ export default function AdminMateriaisClient({
             resetForm();
             setActiveTab('editor');
           }}
-          className={`flex-1 min-w-[160px] py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-2 transition ${
+          className={`flex-1 min-w-[140px] py-2.5 px-3.5 rounded-[14px] text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-200 ${
             activeTab === 'editor' && !editingArticleId
-              ? 'bg-blue-700 text-white shadow-md'
+              ? 'bg-[#0071e3] text-white shadow-sm'
               : activeTab === 'editor' && editingArticleId
-              ? 'bg-amber-500 text-slate-950 shadow-md'
-              : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+              ? 'bg-amber-500 text-slate-950 shadow-sm'
+              : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
           }`}
         >
           {editingArticleId ? (
             <>
-              <Edit2 className="w-4 h-4" />
-              <span>Editando Material Atual</span>
+              <Edit2 className="w-3.5 h-3.5" />
+              <span>Editando</span>
             </>
           ) : (
             <>
-              <Plus className="w-4 h-4" />
-              <span>Subir Novo Material / Vídeo</span>
+              <Plus className="w-3.5 h-3.5" />
+              <span>Novo Material</span>
             </>
           )}
         </button>
 
         <button
           onClick={() => setActiveTab('categories')}
-          className={`flex-1 min-w-[160px] py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-2 transition ${
+          className={`flex-1 min-w-[140px] py-2.5 px-3.5 rounded-[14px] text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-200 ${
             activeTab === 'categories'
-              ? 'bg-blue-700 text-white shadow-md'
-              : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+              ? 'bg-[#0071e3] text-white shadow-sm'
+              : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
           }`}
         >
-          <FolderOpen className="w-4 h-4 text-blue-600" />
-          <span>Categorias & Esteiras</span>
+          <FolderOpen className="w-3.5 h-3.5" />
+          <span>Categorias</span>
         </button>
 
         <button
           onClick={() => setActiveTab('banner')}
-          className={`flex-1 min-w-[160px] py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-2 transition ${
+          className={`flex-1 min-w-[130px] py-2.5 px-3.5 rounded-[14px] text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-200 ${
             activeTab === 'banner'
-              ? 'bg-blue-700 text-white shadow-md'
-              : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+              ? 'bg-[#0071e3] text-white shadow-sm'
+              : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
           }`}
         >
-          <Layout className="w-4 h-4" />
-          <span>Banner da Home</span>
+          <Layout className="w-3.5 h-3.5" />
+          <span>Banner</span>
         </button>
 
         <button
           onClick={() => setActiveTab('reels')}
-          className={`flex-1 min-w-[160px] py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-2 transition ${
+          className={`flex-1 min-w-[130px] py-2.5 px-3.5 rounded-[14px] text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-200 ${
             activeTab === 'reels'
-              ? 'bg-blue-700 text-white shadow-md'
-              : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+              ? 'bg-[#0071e3] text-white shadow-sm'
+              : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-cyan-400" />
-          <span>⚡ Pílulas & Reels (9:16)</span>
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Reels</span>
         </button>
 
         <button
           onClick={() => setActiveTab('support')}
-          className={`flex-1 min-w-[160px] py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-2 transition ${
+          className={`flex-1 min-w-[130px] py-2.5 px-3.5 rounded-[14px] text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-200 ${
             activeTab === 'support'
-              ? 'bg-[#25D366] text-white shadow-md'
-              : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+              ? 'bg-[#25D366] text-white shadow-sm'
+              : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
           }`}
         >
-          <MessageCircle className="w-4 h-4 text-emerald-600" />
-          <span>Suporte WhatsApp</span>
+          <MessageCircle className="w-3.5 h-3.5" />
+          <span>WhatsApp</span>
         </button>
 
         <button
           onClick={() => setActiveTab('ai')}
-          className={`flex-1 min-w-[160px] py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-2 transition ${
+          className={`flex-1 min-w-[130px] py-2.5 px-3.5 rounded-[14px] text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-200 ${
             activeTab === 'ai'
-              ? 'bg-indigo-600 text-white shadow-md'
-              : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+              ? 'bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f] shadow-sm'
+              : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
           }`}
         >
-          <Sparkles className={`w-4 h-4 ${activeTab === 'ai' ? 'text-white' : 'text-indigo-600'}`} />
-          <span>Assistente IA</span>
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>CotaFácil IA</span>
         </button>
 
         <button
           onClick={() => setActiveTab('password')}
-          className={`flex-1 min-w-[160px] py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-2 transition ${
+          className={`flex-1 min-w-[130px] py-2.5 px-3.5 rounded-[14px] text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-200 ${
             activeTab === 'password'
-              ? 'bg-blue-700 text-white shadow-md'
-              : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+              ? 'bg-[#0071e3] text-white shadow-sm'
+              : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
           }`}
         >
-          <KeyRound className="w-4 h-4" />
-          <span>Login & Senha</span>
+          <KeyRound className="w-3.5 h-3.5" />
+          <span>Acesso</span>
         </button>
       </div>
 

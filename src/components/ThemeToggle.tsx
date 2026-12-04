@@ -9,10 +9,9 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     setMounted(true);
-    // Verifica tema salvo ou preferência do sistema
     const savedTheme = localStorage.getItem('theme');
     const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
+
     if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
       setIsDark(true);
       document.documentElement.classList.add('dark');
@@ -35,29 +34,20 @@ export default function ThemeToggle() {
   };
 
   if (!mounted) {
-    return (
-      <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 animate-pulse" />
-    );
+    return <div className="w-9 h-9 rounded-full bg-black/[0.04] dark:bg-white/[0.06]" />;
   }
 
   return (
     <button
       onClick={toggleTheme}
       type="button"
-      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold transition-all duration-200 border shadow-sm active:scale-95 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750"
-      title={isDark ? 'Alternar para Modo Claro' : 'Alternar para Modo Escuro'}
-      aria-label="Alternar tema de cores"
+      className="w-9 h-9 rounded-full inline-flex items-center justify-center bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#1d1d1f] dark:text-[#f5f5f7] transition-all duration-300 ease-apple active:scale-95 shrink-0"
+      aria-label={isDark ? 'Modo claro' : 'Modo escuro'}
     >
       {isDark ? (
-        <>
-          <Sun className="w-3.5 h-3.5 text-amber-400 animate-spin-slow" />
-          <span className="hidden sm:inline text-[11px]">Modo Claro</span>
-        </>
+        <Sun className="w-[17px] h-[17px] text-amber-300 transition-transform duration-300" />
       ) : (
-        <>
-          <Moon className="w-3.5 h-3.5 text-blue-600" />
-          <span className="hidden sm:inline text-[11px]">Modo Escuro</span>
-        </>
+        <Moon className="w-[17px] h-[17px] text-[#1d1d1f]/80 transition-transform duration-300" />
       )}
     </button>
   );

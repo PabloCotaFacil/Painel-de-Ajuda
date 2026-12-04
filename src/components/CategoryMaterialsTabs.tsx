@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { FileText, BookOpen, Layers } from 'lucide-react';
 import ArticleCard from '@/components/ArticleCard';
 
 interface Attachment {
@@ -47,12 +46,8 @@ export default function CategoryMaterialsTabs({
     [articles]
   );
 
-  // Quando há tanto resumos gerais quanto materiais com PDF, inicia mostrando Resumos Gerais separados
-  // (ou se só houver um dos tipos, inicia exibindo o que existe sem esconder conteúdo!)
   const defaultTab: MaterialFilter =
-    summaries.length > 0 && withPdfs.length > 0
-      ? 'summaries'
-      : 'all';
+    summaries.length > 0 && withPdfs.length > 0 ? 'summaries' : 'all';
 
   const [filter, setFilter] = useState<MaterialFilter>(defaultTab);
 
@@ -65,84 +60,75 @@ export default function CategoryMaterialsTabs({
   const showSeparationTabs = !isTreinamentos && summaries.length > 0 && withPdfs.length > 0;
 
   return (
-    <section className="space-y-4">
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center space-x-2.5">
-          {showSeparationTabs && filter === 'pdfs' ? (
-            <FileText className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          ) : (
-            <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
-          )}
-          <div>
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
-              {isTreinamentos
-                ? `Apostilas, Manuais & Roteiros (${articles.length})`
-                : showSeparationTabs && filter === 'summaries'
-                ? `Resumos & Regras — ${categoryName} (${summaries.length})`
-                : showSeparationTabs && filter === 'pdfs'
-                ? `Materiais em PDF — ${categoryName} (${withPdfs.length})`
-                : `${categoryName} (${articles.length})`}
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Manuais operacionais, regras de atendimento e materiais de apoio.
-            </p>
-          </div>
+    <section className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-[#1d1d1f] dark:text-[#f5f5f7]">
+            {isTreinamentos
+              ? 'Materiais de apoio'
+              : showSeparationTabs && filter === 'summaries'
+              ? 'Resumos & Regras'
+              : showSeparationTabs && filter === 'pdfs'
+              ? 'Materiais em PDF'
+              : categoryName}
+          </h2>
+          <span className="text-xs font-medium text-[#8e8e93]">
+            {visibleArticles.length}
+          </span>
         </div>
 
+        {/* Apple Segmented Control */}
         {showSeparationTabs && (
-          <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 shrink-0">
+          <div className="inline-flex items-center p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setFilter('summaries')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ease-apple ${
                 filter === 'summaries'
-                  ? 'bg-blue-700 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
+                  ? 'bg-white dark:bg-[#2c2c2e] text-[#1d1d1f] dark:text-white shadow-sm'
+                  : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Resumos & Regras ({summaries.length})</span>
+              Resumos ({summaries.length})
             </button>
 
             <button
               type="button"
               onClick={() => setFilter('pdfs')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ease-apple ${
                 filter === 'pdfs'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
+                  ? 'bg-white dark:bg-[#2c2c2e] text-[#1d1d1f] dark:text-white shadow-sm'
+                  : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white'
               }`}
             >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Materiais em PDF ({withPdfs.length})</span>
+              PDFs ({withPdfs.length})
             </button>
 
             <button
               type="button"
               onClick={() => setFilter('all')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ease-apple ${
                 filter === 'all'
-                  ? 'bg-slate-900 dark:bg-slate-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
+                  ? 'bg-white dark:bg-[#2c2c2e] text-[#1d1d1f] dark:text-white shadow-sm'
+                  : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white'
               }`}
             >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Todos ({articles.length})</span>
+              Todos ({articles.length})
             </button>
           </div>
         )}
       </div>
 
       {visibleArticles.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
-          <p className="text-slate-500 dark:text-slate-400 text-sm font-semibold">
+        <div className="apple-surface rounded-[22px] p-10 text-center">
+          <p className="text-sm text-[#6e6e73] dark:text-[#a1a1a6]">
             {hasVideosAbove
-              ? 'Os conteúdos desta categoria estão disponíveis nos vídeos acima.'
-              : 'Nenhum material cadastrado nesta categoria ainda.'}
+              ? 'Os conteúdos desta categoria estão nos vídeos acima.'
+              : 'Nenhum material publicado nesta categoria.'}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {visibleArticles.map((art) => (
             <ArticleCard key={art.id} article={art} />
           ))}

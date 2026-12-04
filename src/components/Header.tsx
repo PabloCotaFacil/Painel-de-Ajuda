@@ -1,22 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import {
   Search,
-  Home,
-  Layers,
   Video,
   FileText,
-  Sparkles,
   X,
-  ArrowRight,
+  ChevronRight,
   Loader2,
-  FolderOpen,
 } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
+import BrandLogo from '@/components/BrandLogo';
 
 interface SearchArticleResult {
   id: string;
@@ -39,9 +35,11 @@ interface SearchReelResult {
 }
 
 export default function Header({ initialSearch = '' }: { initialSearch?: string }) {
-    const [navCategories, setNavCategories] = useState<Array<{ id: string; name: string; slug: string; icon?: string | null }>>([
-      { id: 'default-imobiliario', name: 'Crédito Imobiliário', slug: 'imobiliario', icon: 'home' },
-    ]);
+  const [navCategories, setNavCategories] = useState<
+    Array<{ id: string; name: string; slug: string; icon?: string | null }>
+  >([
+    { id: 'default-imobiliario', name: 'Regras Gerais', slug: 'imobiliario', icon: 'home' },
+  ]);
 
   useEffect(() => {
     fetch('/api/categories')
@@ -56,16 +54,6 @@ export default function Header({ initialSearch = '' }: { initialSearch?: string 
       .catch(console.error);
   }, []);
 
-  const renderCategoryIcon = (cat: { slug: string; icon?: string | null }) => {
-    if (cat.slug === 'imobiliario' || cat.icon === 'home') {
-      return <Home className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400 shrink-0" />;
-    }
-    if (cat.icon === 'file' || cat.slug.includes('pdf')) {
-      return <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />;
-    }
-    return <FolderOpen className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />;
-  };
-
   const [search, setSearch] = useState(initialSearch);
   const [isOpen, setIsOpen] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
@@ -76,8 +64,8 @@ export default function Header({ initialSearch = '' }: { initialSearch?: string 
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
 
-  // Fecha o dropdown ao clicar fora ou pressionar ESC
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
@@ -97,7 +85,6 @@ export default function Header({ initialSearch = '' }: { initialSearch?: string 
     };
   }, []);
 
-  // Busca inteligente em tempo real (debounce de 220ms)
   useEffect(() => {
     const trimmed = search.trim();
     if (trimmed.length < 2) {
@@ -127,7 +114,7 @@ export default function Header({ initialSearch = '' }: { initialSearch?: string 
       } finally {
         setIsSearching(false);
       }
-    }, 220);
+    }, 200);
 
     return () => {
       clearTimeout(timer);
@@ -160,58 +147,31 @@ export default function Header({ initialSearch = '' }: { initialSearch?: string 
 
   const totalResults = results.articles.length + results.reels.length;
 
-  return (
-    <header className="bg-white dark:bg-slate-900 border-b border-slate-200/90 dark:border-slate-800 shadow-sm sticky top-0 z-40 transition-colors">
-      {/* Top Utility Bar */}
-      <div className="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-100 dark:border-slate-800/80 py-1.5 px-4 sm:px-6 lg:px-8 text-[11px] text-slate-500 dark:text-slate-400">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div className="flex items-center space-x-2">
-            <span className="bg-blue-600 text-white font-extrabold px-2 py-0.5 rounded text-[10px] tracking-wide uppercase">
-              COTAFÁCIL
-            </span>
-            <span className="hidden sm:inline font-medium text-slate-600 dark:text-slate-400">
-              Hub de Apoio Operacional — Crédito Imobiliário
-            </span>
-          </div>
-          <div className="flex items-center space-x-3">
-            <span className="text-slate-400 dark:text-slate-500 font-medium hidden md:inline">
-              Portal Oficial de Manuais & Regras
-            </span>
-            <ThemeToggle />
-          </div>
-        </div>
-      </div>
+  const navItems = [
+    { href: '/', label: 'Início' },
+    { href: '/categorias/all', label: 'Biblioteca' },
+    { href: '/categorias/treinamentos', label: 'Aulas' },
+    ...navCategories.map((c) => ({
+      href: `/categorias/${c.slug}`,
+      label: c.slug === 'imobiliario' ? 'Regras Gerais' : c.name,
+    })),
+  ];
 
-      {/* Main Header Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* Brand / Logo */}
-        <Link href="/" className="flex items-center space-x-3.5 group shrink-0">
-          <div className="flex items-center">
-            <Image
-              src="/cotafacil-logo.png"
-              alt="CotaFácil Painel Operacional"
-              width={180}
-              height={58}
-              priority
-              className="h-11 sm:h-12 w-auto object-contain transition-transform group-hover:scale-102"
-            />
-          </div>
-          <div className="hidden sm:block border-l border-slate-200 dark:border-slate-800 pl-3.5">
-            <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white block leading-tight">
-              Hub de Apoio <span className="text-blue-600 dark:text-blue-400">Operacional</span>
-            </span>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold tracking-wide">
-              Crédito Imobiliário
-            </span>
-          </div>
+  return (
+    <header className="apple-glass sticky top-0 z-40 border-b border-black/[0.06] dark:border-white/[0.08] transition-colors duration-300">
+      {/* Main Bar */}
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 sm:gap-5">
+        <Link href="/" className="group shrink-0 focus:outline-none">
+          <BrandLogo size="md" />
         </Link>
 
-        {/* Smart Search Bar no Topo com Autocomplete Multi-Termos */}
-        <div ref={searchContainerRef} className="w-full md:max-w-lg relative">
+        {/* Spotlight Search */}
+        <div ref={searchContainerRef} className="order-3 md:order-2 w-full md:max-w-[460px] relative">
           <form onSubmit={handleSearchSubmit} className="relative">
+            <Search className="w-4 h-4 text-[#8e8e93] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
-              placeholder="Pesquise por 1 ou vários termos (ex: caixa ltv, manual itau, treinamento)..."
+              placeholder="Buscar manuais, bancos ou aulas..."
               value={search}
               onFocus={() => {
                 if (search.trim().length >= 2) setIsOpen(true);
@@ -220,64 +180,52 @@ export default function Header({ initialSearch = '' }: { initialSearch?: string 
                 setSearch(e.target.value);
                 setIsOpen(e.target.value.trim().length >= 2);
               }}
-              className="w-full pl-4 pr-20 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-850 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-inner"
+              className="w-full pl-10 pr-10 py-2 rounded-full bg-black/[0.05] dark:bg-white/[0.09] text-[#1d1d1f] dark:text-[#f5f5f7] placeholder-[#8e8e93] text-[13px] border border-transparent focus:bg-white dark:focus:bg-[#1c1c1e] focus:border-[#0071e3]/40 dark:focus:border-[#2997ff]/50 focus:outline-none focus:ring-4 focus:ring-[#0071e3]/10 transition-all duration-300 ease-apple"
             />
 
-            {search && (
-              <button
-                type="button"
-                onClick={handleClearSearch}
-                className="absolute right-10 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-full transition"
-                title="Limpar pesquisa"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-
-            <button
-              type="submit"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition shrink-0"
-              title="Pesquisar"
-            >
-              {isSearching ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Search className="w-3.5 h-3.5" />
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              {isSearching && <Loader2 className="w-3.5 h-3.5 text-[#0071e3] animate-spin" />}
+              {search && !isSearching && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  className="p-0.5 text-[#8e8e93] hover:text-[#1d1d1f] dark:hover:text-white rounded-full transition-colors"
+                  aria-label="Limpar busca"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
               )}
-            </button>
+            </div>
           </form>
 
-          {/* Dropdown de Resultados Inteligentes em Tempo Real */}
+          {/* Spotlight Results Dropdown */}
           {isOpen && search.trim().length >= 2 && (
-            <div className="absolute left-0 right-0 mt-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden z-50 max-h-[75vh] flex flex-col">
-              <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                <span className="font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                  <span>Busca Inteligente:</span>
-                  <strong className="text-slate-900 dark:text-white">&quot;{search.trim()}&quot;</strong>
+            <div className="animate-apple-pop absolute left-0 right-0 mt-2.5 bg-white/95 dark:bg-[#1c1c1e]/95 backdrop-blur-2xl rounded-2xl border border-black/[0.08] dark:border-white/[0.12] shadow-apple-float overflow-hidden z-50 max-h-[70vh] flex flex-col">
+              <div className="px-4 py-2.5 border-b border-black/[0.05] dark:border-white/[0.07] flex items-center justify-between text-[11px] text-[#6e6e73] dark:text-[#a1a1a6]">
+                <span className="truncate">
+                  Resultados para <strong className="text-[#1d1d1f] dark:text-white font-semibold">&ldquo;{search.trim()}&rdquo;</strong>
                 </span>
-                <span className="text-slate-400 font-semibold">
-                  {isSearching ? 'Buscando...' : `${totalResults} resultado(s)`}
+                <span className="shrink-0 ml-2">
+                  {isSearching ? 'Buscando...' : `${totalResults}`}
                 </span>
               </div>
 
-              <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="overflow-y-auto divide-y divide-black/[0.05] dark:divide-white/[0.06]">
                 {!isSearching && totalResults === 0 ? (
-                  <div className="p-6 text-center space-y-1">
-                    <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                      Nenhum material encontrado para &quot;{search.trim()}&quot;.
+                  <div className="py-8 px-4 text-center">
+                    <p className="text-[13px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7]">
+                      Nenhum resultado encontrado
                     </p>
-                    <p className="text-[11px] text-slate-400">
-                      Tente outras palavras-chave ou termos mais gerais (ex: banco, ltv, financiamento).
+                    <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93] mt-1">
+                      Tente termos como Caixa, LTV, FGTS ou Itaú.
                     </p>
                   </div>
                 ) : (
                   <>
-                    {/* Lista de Materiais, Manuais e Treinamentos 16:9 */}
                     {results.articles.length > 0 && (
-                      <div className="p-2 space-y-1">
-                        <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                          Manuais, Regras & Treinamentos ({results.articles.length})
+                      <div className="p-2 space-y-0.5">
+                        <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#8e8e93]">
+                          Materiais
                         </div>
                         {results.articles.map((art) => {
                           const isReel =
@@ -288,68 +236,56 @@ export default function Header({ initialSearch = '' }: { initialSearch?: string 
                               key={art.id}
                               href={`/artigos/${art.id}`}
                               onClick={() => setIsOpen(false)}
-                              className="flex items-start justify-between gap-3 p-2.5 rounded-xl hover:bg-blue-50/80 dark:hover:bg-slate-800 transition group"
+                              className="flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors duration-200 group"
                             >
                               <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/50">
-                                    {art.categoryName}
-                                  </span>
+                                <p className="text-[13px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7] group-hover:text-[#0071e3] dark:group-hover:text-[#2997ff] truncate transition-colors">
+                                  {art.title}
+                                </p>
+                                <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[#6e6e73] dark:text-[#8e8e93]">
+                                  <span className="truncate">{art.categoryName}</span>
                                   {art.videoUrl && (
-                                    <span
-                                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1 ${
-                                        isReel
-                                          ? 'bg-cyan-50 text-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300'
-                                          : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                                      }`}
-                                    >
-                                      <Video className="w-2.5 h-2.5" />
-                                      <span>{isReel ? 'Reel 9:16' : 'Treinamento 16:9'}</span>
+                                    <span className="inline-flex items-center gap-1 shrink-0">
+                                      <Video className="w-3 h-3" />
+                                      {isReel ? 'Pílula' : 'Vídeo'}
                                     </span>
                                   )}
                                   {art.attachmentsCount > 0 && (
-                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
-                                      <FileText className="w-2.5 h-2.5" />
-                                      <span>{art.attachmentsCount} PDF</span>
+                                    <span className="inline-flex items-center gap-1 shrink-0">
+                                      <FileText className="w-3 h-3" />
+                                      {art.attachmentsCount} PDF
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-xs font-extrabold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 truncate">
-                                  {art.title}
-                                </p>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                                  {art.summary}
-                                </p>
                               </div>
-                              <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 shrink-0 mt-2 transition-transform group-hover:translate-x-0.5" />
+                              <ChevronRight className="w-4 h-4 text-[#8e8e93] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                             </Link>
                           );
                         })}
                       </div>
                     )}
 
-                    {/* Lista de Pílulas / Reels */}
                     {results.reels.length > 0 && (
-                      <div className="p-2 space-y-1">
-                        <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
-                          ⚡ Pílulas Rápidas / Reels ({results.reels.length})
+                      <div className="p-2 space-y-0.5">
+                        <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#8e8e93]">
+                          Pílulas
                         </div>
                         {results.reels.map((reel) => (
                           <Link
                             key={reel.id}
                             href={`/categorias/treinamentos?reel=${encodeURIComponent(reel.id)}`}
                             onClick={() => setIsOpen(false)}
-                            className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-cyan-50/70 dark:hover:bg-slate-800 transition group"
+                            className="flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors duration-200 group"
                           >
                             <div className="min-w-0 flex-1">
-                              <span className="text-[10px] font-bold text-cyan-700 dark:text-cyan-400 block truncate">
-                                📱 {reel.categoryTag || 'Dica Rápida'}
-                              </span>
-                              <p className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-blue-600 truncate">
+                              <p className="text-[13px] font-medium text-[#1d1d1f] dark:text-[#f5f5f7] group-hover:text-[#0071e3] dark:group-hover:text-[#2997ff] truncate transition-colors">
                                 {reel.title}
                               </p>
+                              <span className="text-[11px] text-[#6e6e73] dark:text-[#8e8e93] block truncate">
+                                {reel.categoryTag || 'Treinamento rápido'}
+                              </span>
                             </div>
-                            <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-cyan-600 shrink-0" />
+                            <ChevronRight className="w-4 h-4 text-[#8e8e93] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                           </Link>
                         ))}
                       </div>
@@ -358,49 +294,52 @@ export default function Header({ initialSearch = '' }: { initialSearch?: string 
                 )}
               </div>
 
-              {/* Rodapé do Dropdown para Ver Todos na Página */}
               {totalResults > 0 && (
                 <button
                   type="button"
                   onClick={() => handleSearchSubmit()}
-                  className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
+                  className="w-full py-2.5 px-4 bg-[#f5f5f7] dark:bg-[#2c2c2e] hover:bg-[#e8e8ed] dark:hover:bg-[#3a3a3c] text-[#0071e3] dark:text-[#2997ff] text-xs font-medium flex items-center justify-center gap-1 transition-colors"
                 >
-                  <Search className="w-3.5 h-3.5" />
-                  <span>Ver todos os resultados na página ({totalResults})</span>
+                  <span>Ver todos os {totalResults} resultados</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
           )}
         </div>
-      </div>
 
-      {/* Sub Navigation Bar com Links Rápidos */}
-      <div className="bg-slate-50/80 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-6 overflow-x-auto py-2.5 text-xs font-bold text-slate-600 dark:text-slate-300 scrollbar-none">
-          <Link href="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center space-x-1.5 whitespace-nowrap shrink-0">
-            <Home className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-            <span>Início</span>
-          </Link>
-          <Link href="/categorias/all" className="hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center space-x-1 whitespace-nowrap shrink-0">
-            <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>Todas as Categorias</span>
-          </Link>
-          <Link href="/categorias/treinamentos" className="hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center space-x-1.5 whitespace-nowrap shrink-0">
-            <Video className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-            <span>Treinamentos e Videoaulas</span>
-          </Link>
-          {navCategories.map((c) => (
-            <Link
-              key={c.id}
-              href={`/categorias/${c.slug}`}
-              className="hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center space-x-1.5 whitespace-nowrap shrink-0"
-            >
-              {renderCategoryIcon(c)}
-              <span>{c.name}</span>
-            </Link>
-          ))}
+        <div className="order-2 md:order-3 flex items-center gap-2 shrink-0">
+          <ThemeToggle />
         </div>
       </div>
+
+      {/* Slim Navigation Bar */}
+      <nav
+        aria-label="Navegação principal"
+        className="border-t border-black/[0.04] dark:border-white/[0.06]"
+      >
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto py-2 scrollbar-none">
+          {navItems.map((item) => {
+            const isActive =
+              item.href === '/'
+                ? pathname === '/'
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-200 ease-apple ${
+                  isActive
+                    ? 'bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]'
+                    : 'text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.07]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </header>
   );
 }

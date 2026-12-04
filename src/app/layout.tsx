@@ -4,6 +4,7 @@ import './globals.css';
 import Header from '@/components/Header';
 import NavigationProgressBar from '@/components/NavigationProgressBar';
 import SupportHelpDesk from '@/components/SupportHelpDesk';
+import BrandLogo from '@/components/BrandLogo';
 
 export const metadata: Metadata = {
   title: 'Painel Operacional | CotaFácil',
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   icons: {
     icon: '/painel-icon.png',
     shortcut: '/painel-icon.png',
-    apple: '/painel-icon.png',
+    apple: '/apple-icon.png',
   },
 };
 
@@ -23,7 +24,6 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
-        {/* Preconnect para carregamento instantâneo de vídeos Vimeo e YouTube */}
         <link rel="preconnect" href="https://player.vimeo.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://i.vimeocdn.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://f.vimeocdn.com" crossOrigin="anonymous" />
@@ -50,30 +50,26 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col justify-between transition-colors relative">
+      <body className="bg-[#f5f5f7] dark:bg-black text-[#1d1d1f] dark:text-[#f5f5f7] antialiased min-h-screen flex flex-col justify-between relative">
         <Suspense fallback={null}>
           <NavigationProgressBar />
         </Suspense>
-        <div>
+
+        <div className="flex-1 flex flex-col">
           <Header />
-          <main className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">{children}</main>
+          <main className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 animate-apple-in">
+            {children}
+          </main>
         </div>
 
-        {/* Botão Flutuante de Apoio & Suporte CotaFácil */}
         <SupportHelpDesk />
 
-        {/* Footer */}
-        <footer className="bg-slate-900 dark:bg-slate-950 text-slate-400 text-xs py-8 border-t border-slate-800 mt-12 transition-colors">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div>
-              <p className="font-extrabold text-white text-sm">CotaFácil — Painel Operacional</p>
-              <p className="mt-1 text-slate-500 dark:text-slate-400">
-                Plataforma de regras de crédito imobiliário, manuais operacionais e esteiras de atendimento.
-              </p>
-            </div>
-            <div className="text-slate-500 dark:text-slate-400 text-[11px]">
+        <footer className="border-t border-black/[0.06] dark:border-white/[0.08] bg-white/60 dark:bg-[#111113]/80 backdrop-blur-xl mt-16 transition-colors duration-300">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <BrandLogo size="sm" />
+            <p className="text-xs text-[#6e6e73] dark:text-[#8e8e93]">
               © {new Date().getFullYear()} CotaFácil Soluções Financeiras. Todos os direitos reservados.
-            </div>
+            </p>
           </div>
         </footer>
       </body>

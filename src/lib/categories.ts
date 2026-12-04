@@ -10,7 +10,7 @@ export interface DefaultCategoryDef {
 
 export const DEFAULT_CATEGORIES: DefaultCategoryDef[] = [
   {
-    name: 'Crédito Imobiliário',
+    name: 'Regras Gerais',
     slug: 'imobiliario',
     description: 'Financiamento habitacional, Home Equity, repasse bancário e regras de LTV.',
     icon: 'home',
@@ -22,9 +22,9 @@ export const DEFAULT_CATEGORIES: DefaultCategoryDef[] = [
     icon: 'file',
   },
   {
-    name: 'Treinamentos e Videoaulas',
+    name: 'Aulas',
     slug: 'treinamentos',
-    description: 'Vídeos de treinamento, videoaulas, tutoriais e esteiras operacionais.',
+    description: 'Videoaulas, tutoriais e pílulas rápidas operacionais.',
     icon: 'video',
   },
 ];
@@ -119,8 +119,14 @@ export async function getOrSeedCategories() {
       }
     }
 
-    setCached(CATEGORIES_CACHE_KEY, categories);
-    return categories;
+    const normalized = categories.map((c: any) => {
+      if (c.slug === 'imobiliario') return { ...c, name: 'Regras Gerais' };
+      if (c.slug === 'treinamentos') return { ...c, name: 'Aulas' };
+      return c;
+    });
+
+    setCached(CATEGORIES_CACHE_KEY, normalized);
+    return normalized;
   } catch (error) {
     console.error('Erro ao buscar categorias:', error);
     return DEFAULT_CATEGORIES.map((c, i) => ({

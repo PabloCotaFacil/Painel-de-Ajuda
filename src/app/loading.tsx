@@ -1,22 +1,20 @@
 export default function Loading() {
   return (
-    <div className="space-y-6 animate-pulse py-4">
-      {/* Top Banner Skeleton */}
-      <div className="h-44 sm:h-56 bg-slate-200/70 rounded-3xl w-full" />
+    <div className="space-y-8 py-2">
+      <div className="h-52 sm:h-60 rounded-[28px] w-full apple-shimmer" />
 
-      {/* Categories Cards Skeleton */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        {[1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="h-24 bg-slate-200/60 rounded-2xl" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="h-40 rounded-[22px] apple-shimmer" />
         ))}
       </div>
 
-      {/* Content Skeleton */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-200 space-y-4">
-        <div className="h-6 bg-slate-200 rounded w-1/4" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="h-32 bg-slate-100 rounded-2xl" />
-          <div className="h-32 bg-slate-100 rounded-2xl" />
+      <div className="space-y-4">
+        <div className="h-7 w-52 rounded-full apple-shimmer" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-48 rounded-[22px] apple-shimmer" />
+          ))}
         </div>
       </div>
     </div>
